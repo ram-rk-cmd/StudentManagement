@@ -1,0 +1,137 @@
+<section class="users-page">
+  <header class="page-header">
+    <div>
+      <h1>Users</h1>
+      <p class="subtitle">Manage students, faculty, and staff accounts</p>
+    </div>
+    <button type="button" class="btn btn-secondary" (click)="loadUsers()" [disabled]="loading()">
+      {{ loading() ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert alert-success">{{ successMessage() }}</div>
+  }
+
+  <div class="grid">
+    <div class="card">
+      <h2>{{ editingUserId() !== null ? 'Edit User #' + editingUserId() : 'Add User' }}</h2>
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form">
+        <label>
+          <span>Full Name</span>
+          <input type="text" formControlName="fullName" placeholder="e.g. Jane Doe" />
+          @if (userForm.controls.fullName.touched && userForm.controls.fullName.invalid) {
+            <small class="field-error">Full name is required.</small>
+          }
+        </label>
+
+        <label>
+          <span>Email</span>
+          <input type="email" formControlName="email" placeholder="e.g. jane@studentmanagement.com" />
+          @if (userForm.controls.email.touched && userForm.controls.email.invalid) {
+            <small class="field-error">Enter a valid email address.</small>
+          }
+        </label>
+
+        @if (editingUserId() === null) {
+          <label>
+            <span>Password</span>
+            <input type="password" formControlName="password" placeholder="Minimum 6 characters" />
+            @if (userForm.controls.password.touched && userForm.controls.password.invalid) {
+              <small class="field-error">Password must be at least 6 characters.</small>
+            }
+          </label>
+        }
+
+        <label>
+          <span>Role</span>
+          <select formControlName="role">
+            <option value="Student">Student</option>
+            <option value="Teacher">Teacher</option>
+            <option value="Admin">Admin</option>
+            <option value="Guest">Guest</option>
+          </select>
+        </label>
+
+        @if (editingUserId() !== null) {
+          <label class="checkbox-row">
+            <input type="checkbox" formControlName="isActive" />
+            <span>Active</span>
+          </label>
+        }
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            @if (submitting()) {
+              Saving...
+            } @else if (editingUserId() !== null) {
+              Update User
+            } @else {
+              Create User
+            }
+          </button>
+
+          @if (editingUserId() !== null) {
+            <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancel</button>
+          }
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>All Users ({{ users().length }})</h2>
+      @if (loading() && users().length === 0) {
+        <p class="muted">Loading users...</p>
+      } @else if (users().length === 0) {
+        <p class="muted">No users found.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users(); track user.id) {
+                <tr>
+                  <td>{{ user.id }}</td>
+                  <td>{{ user.fullName }}</td>
+                  <td>{{ user.email }}</td>
+                  <td><span class="badge">{{ user.role }}</span></td>
+                  <td>
+                    <span class="status" [class.active]="user.isActive">
+                      {{ user.isActive ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                  <td class="actions-cell">
+                    <button type="button" class="btn btn-sm btn-secondary" (click)="startEdit(user)">
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-danger"
+                      (click)="onDelete(user)"
+                      [disabled]="deletingId() === user.id"
+                    >
+                      {{ deletingId() === user.id ? 'Deleting...' : 'Delete' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,18 @@
+@StudentManagement.Api_HostAddress = http://localhost:5130
+
+GET {{StudentManagement.Api_HostAddress}}/api/users
+Accept: application/json
+
+###
+
+POST {{StudentManagement.Api_HostAddress}}/api/users
+Content-Type: application/json
+
+{
+  "fullName": "Jane Smith",
+  "email": "jane@studentmanagement.com",
+  "password": "Password@123",
+  "role": "Student"
+}
+
+###

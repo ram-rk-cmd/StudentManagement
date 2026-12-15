@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../StudentManagement.Business/StudentManagement.Business.csproj" />
+  <Project Path="../StudentManagement.Data/StudentManagement.Data.csproj" />
+  <Project Path="../StudentManagement.Models/StudentManagement.Models.csproj" />
+  <Project Path="StudentManagement.Api.csproj" />
+</Solution>
